@@ -1,0 +1,587 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>昔日的故事｜宋立｜松風閣畫廊</title>
+<link rel="icon" href="data:,">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#dedddb;font:16px/1.5 -apple-system,"PingFang TC",sans-serif;color:#222}
+canvas{display:block;touch-action:none}
+#status{position:fixed;left:12px;top:12px;background:rgba(255,255,255,.88);border-radius:10px;padding:8px 12px;max-width:calc(100% - 48px)}
+#status small{display:block;color:#666;font-size:13px}
+nav{position:fixed;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 10px}
+button{min-height:44px;padding:8px 14px;border:0;border-radius:22px;background:#fff;color:#222;font:inherit;box-shadow:0 1px 5px rgba(0,0,0,.18);cursor:pointer}
+button[aria-pressed="true"]{background:#333;color:#fff}
+body.shot #status,body.shot nav{display:none}
+</style>
+<script type="importmap">{"imports":{"three":"./lib/three.module.js"}}</script>
+
+
+<link rel="stylesheet" href="./gallery-brand/artwork.css">
+<div class="artwork-brand"><img width="921" height="225" src="./gallery-brand/song-fong-gallery.png" alt="松風閣畫廊"></div>
+<header class="gallery-ident">
+  <div class="gallery-card">
+    <span class="gallery-home">松風閣畫廊</span>
+    <h1 id="gallery-work-title">昔日的故事</h1>
+  </div>
+  <button id="gallery-overview" type="button" disabled>看全景</button>
+</header>
+<aside class="gallery-tray">
+  <nav class="gallery-controls" aria-label="作品操作">
+<button data-v="home">回正面</button>
+<button data-v="face">看臉部</button>
+<button data-v="phone">看電話</button>
+<button id="lid" aria-pressed="false">打開電話蓋</button>
+<button id="tvlight" aria-pressed="true" hidden>電話裡關燈</button>
+<button data-v="switch">看側面開關</button>
+<button data-v="back">看椅背</button>
+<button data-v="feet">看椅腳</button>
+<button id="spin" aria-pressed="false">自動旋轉</button>
+</nav>
+  <div class="gallery-notes">
+    <div id="status"><span id="msg">模型載入中…</span><small>此 3D 立體模型與實體作品不完全相同，模型細節有多處瑕疵。想看實體作品，歡迎到松竹門市現場免費參觀。</small></div>
+  </div>
+</aside>
+<style id="gallery-stage-backdrop">
+html, body {
+  background:
+    radial-gradient(ellipse at 44% 44%, #b0a092 0%, #a69485 27%, #968577 48%, transparent 79%),
+    linear-gradient(180deg, #746256 0%, #887569 65%, #a19184 100%) !important;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, #30282038, transparent 27%),
+    radial-gradient(ellipse at 47% 106%, #d0c0ad35, transparent 62%);
+}
+body canvas { position: relative; background: transparent !important; }
+html:not([data-gallery-stage]) body canvas { visibility: hidden; }
+.gallery-ident {
+  --inset: clamp(18px, 4.1vw, 64px);
+  position: fixed; top: max(28px, env(safe-area-inset-top)); left: var(--inset); right: var(--inset);
+  z-index: 3; display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 16px; padding: 0; color: #fff8ef; pointer-events: none;
+}
+.gallery-ident .gallery-card { min-width: 0; }
+.gallery-ident .gallery-home {
+  display: inline-flex; align-items: center; gap: 9px; pointer-events: auto;
+  min-height: 28px; padding: 0 2px; color: #f6e7d8;
+  background: transparent; border: 0; box-shadow: none;
+  font: 400 11px/1.6 "PingFang TC", system-ui, sans-serif;
+  letter-spacing: .14em; text-decoration: none;
+}
+.gallery-ident .gallery-home::before {
+  content: ""; width: 5px; height: 5px; border-left: 1px solid currentColor;
+  border-bottom: 1px solid currentColor; transform: rotate(45deg);
+}
+.gallery-ident .gallery-home:hover { color: #fffaf4; }
+#gallery-work-title {
+  margin: 14px 0 0; color: #fff5e9;
+  font: 700 clamp(24px, 3.5vw, 43px)/1.25 "Inter", "Noto Sans TC", "PingFang TC", system-ui, sans-serif;
+  letter-spacing: .04em; text-wrap: balance;
+  text-shadow: 0 1px 2px #39271e70, 0 3px 8px #39271e48;
+}
+.gallery-tray #status, .gallery-tray .help {
+  position: static; inset: auto; transform: none; width: auto; max-width: min(68ch, 83vw);
+  margin: 0; padding: 0; color: #f4e6d6; background: transparent; border: 0;
+  text-align: center; font: 400 11px/1.55 "PingFang TC", system-ui, sans-serif;
+}
+.gallery-tray #status :is(strong, span, small) { color: inherit; font-size: inherit; }
+.gallery-tray .gallery-notes {
+  padding: 6px 10px 5px; margin: 0 6px 3px; border-top: 1px solid #f2d9bf32;
+}
+.gallery-ident #gallery-overview {
+  position: static; pointer-events: auto; flex: none; width: auto; min-width: 0; min-height: 44px;
+  margin: 0; padding: 0 17px; color: #31251f; background: #f3e8db;
+  border: 1px solid #fff7eb; border-radius: 999px; box-shadow: none;
+  font: 600 14px/1 "PingFang TC", system-ui, sans-serif;
+  white-space: nowrap; touch-action: manipulation;
+}
+.gallery-ident #gallery-overview:not(:disabled):hover { background: #fff8ed; }
+.gallery-ident #gallery-overview:disabled { opacity: .6; }
+.gallery-tray {
+  position: fixed; left: 50%;
+  bottom: max(18px, env(safe-area-inset-bottom)); transform: translateX(-50%);
+  box-sizing: border-box; width: max-content; max-width: calc(100% - 32px);
+  z-index: 4; margin: 0;
+  border: 1px solid #e0c6aa58; border-radius: 8px; background: #332b26f2;
+}
+.gallery-controls {
+  position: static; inset: auto; transform: none;
+  display: flex; flex-wrap: wrap; justify-content: center; align-items: center;
+  width: auto; gap: 0 3px; margin: 0; padding: 3px 9px;
+}
+.gallery-controls button {
+  color: #f9efe4; background: transparent; border: 0; box-shadow: none;
+  min-width: 0; min-height: 44px; padding: 4px 10px; border-radius: 5px;
+  font: 500 13px/1.35 "PingFang TC", system-ui, sans-serif; white-space: nowrap;
+  transition: background-color .18s, transform .14s; touch-action: manipulation;
+}
+.gallery-controls button:not(:disabled):hover { background: #fff0db23; }
+.gallery-controls button:not(:disabled):active { transform: translateY(1px); }
+.gallery-controls button[aria-pressed="true"] {
+  color: #2b211b; background: #e4d3bf; box-shadow: inset 0 -2px #997955;
+}
+.gallery-controls button[aria-pressed="true"]:hover { background: #f0dfcc; }
+.gallery-controls button:disabled { opacity: .56; }
+.gallery-controls button[hidden] { display: none !important; }
+:is(.gallery-controls button, .gallery-ident :is(button,a)):focus-visible {
+  outline: 2px solid #fff4de; outline-offset: 3px;
+}
+@media (max-width: 620px) {
+  .gallery-ident { top: max(16px, env(safe-area-inset-top)); gap: 10px; }
+  .gallery-ident #gallery-overview { padding-inline: 13px; font-size: 13px; }
+  .gallery-tray { bottom: max(10px, env(safe-area-inset-bottom)); max-width: calc(100% - 20px); }
+  .gallery-controls button { padding-inline: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-controls button { transition: none; }
+}
+body.shot :is(.gallery-ident,.gallery-tray) { display: none; }
+</style>
+<script type="module">
+const galleryStages = new WeakMap();
+const galleryCameras = new WeakMap();
+
+function softShadowTexture(Three) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const context = canvas.getContext('2d');
+  const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
+  for (const [position, alpha] of [[0, .76], [.42, .52], [.72, .18], [1, 0]]) {
+    gradient.addColorStop(position, 'rgba(35,24,17,' + alpha + ')');
+  }
+  context.fillStyle = gradient;
+  context.fillRect(0, 0, 128, 128);
+  return new Three.CanvasTexture(canvas);
+}
+
+function fitPedestalFraming(Three, scene, renderer, camera, artworkBounds, pedestalCenter, radius, height) {
+  const modelCenter = artworkBounds.getCenter(new Three.Vector3());
+  const displayHeight = artworkBounds.max.y - pedestalCenter.y + height;
+  const displayCenter = pedestalCenter.clone();
+  displayCenter.y += displayHeight / 2 - height;
+  const artworkPoints = [];
+  for (const x of [artworkBounds.min.x, artworkBounds.max.x]) {
+    for (const y of [artworkBounds.min.y, artworkBounds.max.y]) {
+      for (const z of [artworkBounds.min.z, artworkBounds.max.z]) {
+        artworkPoints.push(new Three.Vector3(x, y, z));
+      }
+    }
+  }
+  const displayPoints = [...artworkPoints];
+  for (let i = 0; i < 24; i++) {
+    const angle = i * Math.PI / 12;
+    const x = pedestalCenter.x + radius * Math.cos(angle);
+    const z = pedestalCenter.z + radius * Math.sin(angle);
+    displayPoints.push(new Three.Vector3(x, pedestalCenter.y, z));
+    displayPoints.push(new Three.Vector3(x, pedestalCenter.y - height, z));
+  }
+
+  const controls = document.querySelector('nav');
+  const overviewButton = document.getElementById('gallery-overview');
+  let showOverview = false;
+  let showDetail = false;
+  let overviewEntry;
+  let overviewPitchLift = 0;
+  const homeButton = '#front, #home, [data-v="home"]';
+  const detailButton = '[data-v]:not([data-v="home"]):not([data-v="back"]), #near, #chest, #window-view';
+  const selectOverview = enabled => {
+    if (enabled) {
+      overviewEntry = camera.clone();
+      const pitch = Math.asin(-camera.getWorldDirection(direction).y);
+      overviewPitchLift = Math.max(0, Three.MathUtils.degToRad(26) - pitch);
+      frames = undefined;
+    }
+    showOverview = enabled;
+    if (overviewButton) {
+      overviewButton.textContent = enabled ? '回作品' : '看全景';
+      overviewButton.setAttribute('aria-pressed', String(enabled));
+    }
+    document.documentElement.dataset.galleryMode = enabled ? 'overview' : 'artwork';
+  };
+  selectOverview(false);
+  if (overviewButton) {
+    overviewButton.disabled = false;
+    overviewButton.addEventListener('click', () => {
+      if (!showOverview && showDetail) controls.querySelector(homeButton)?.click();
+      selectOverview(!showOverview);
+    });
+  }
+  controls.addEventListener('click', event => {
+    if (event.target.closest(homeButton)) showDetail = false;
+    if (event.target.closest(detailButton)) {
+      showDetail = true;
+      selectOverview(false);
+    }
+  });
+
+  const projected = new Three.Vector3();
+  const direction = new Three.Vector3();
+  const renderCamera = camera.clone();
+  let openingCamera;
+  let frames;
+  const render = renderer.render;
+
+  function setOverviewPose(source, destination, distance) {
+    source.getWorldDirection(direction).negate();
+    const azimuth = Math.atan2(direction.x, direction.z);
+    const pitch = Math.min(Three.MathUtils.degToRad(88),
+      Math.asin(Three.MathUtils.clamp(direction.y, -1, 1)) + overviewPitchLift);
+    direction.set(Math.sin(azimuth) * Math.cos(pitch), Math.sin(pitch), Math.cos(azimuth) * Math.cos(pitch));
+    destination.position.copy(displayCenter).addScaledVector(direction, distance);
+    destination.lookAt(displayCenter);
+    destination.far = Math.max(source.far, distance + displayHeight * 2);
+  }
+
+  function measureFrame(reference, points, overview) {
+    let left = Infinity, right = -Infinity, bottom = Infinity, top = -Infinity;
+    for (const point of points) {
+      projected.copy(point).project(reference);
+      left = Math.min(left, projected.x);
+      right = Math.max(right, projected.x);
+      bottom = Math.min(bottom, projected.y);
+      top = Math.max(top, projected.y);
+    }
+    const viewportHeight = renderer.domElement.clientHeight;
+    const header = document.querySelector('.gallery-ident').getBoundingClientRect();
+    const tray = document.querySelector('.gallery-tray').getBoundingClientRect();
+    const safeTop = 1 - 2 * (header.bottom + 10) / viewportHeight;
+    const safeBottom = 1 - 2 * (tray.top - 12) / viewportHeight;
+    const fit = Math.min(2.4, 1.72 / (right - left), (safeTop - safeBottom) / (top - bottom));
+    const middle = (safeTop + safeBottom) / 2;
+    return {
+      zoom: fit,
+      x: (left + right) * fit / 4,
+      y: overview || height === 0 ? (middle - (bottom + top) * fit / 2) / 2 : (safeBottom - bottom * fit) / 2,
+    };
+  }
+
+  function measureOpeningFrames(aspect) {
+    const reference = openingCamera.clone();
+    reference.aspect = aspect;
+    reference.clearViewOffset();
+    reference.updateMatrixWorld();
+    const artwork = measureFrame(reference, artworkPoints, false);
+    const overviewDistance = displayHeight * 2.85;
+    setOverviewPose(overviewEntry ?? openingCamera, reference, overviewDistance);
+    reference.updateMatrixWorld();
+    return { aspect, artwork, overview: measureFrame(reference, displayPoints, true), overviewDistance };
+  }
+
+  renderer.render = function (activeScene, activeCamera) {
+    if (activeScene !== scene || activeCamera !== camera) {
+      return render.call(this, activeScene, activeCamera);
+    }
+    if (showDetail && !showOverview) {
+      galleryCameras.set(camera, camera);
+      return render.call(this, scene, camera);
+    }
+
+    openingCamera ??= camera.clone();
+    if (!frames || frames.aspect !== camera.aspect) {
+      frames = measureOpeningFrames(camera.aspect);
+    }
+    // Keep the lens fixed while the original OrbitControls turn the camera.
+    const frame = showOverview ? frames.overview : frames.artwork;
+    renderCamera.copy(camera, false);
+    if (showOverview) {
+      const zoomRatio = camera.position.distanceTo(modelCenter) / openingCamera.position.distanceTo(modelCenter);
+      setOverviewPose(camera, renderCamera, frames.overviewDistance * zoomRatio);
+    }
+    const width = camera.aspect * 100;
+    renderCamera.zoom = camera.zoom * frame.zoom;
+    renderCamera.setViewOffset(width, 100, frame.x * width, frame.y * 100, width, 100);
+    galleryCameras.set(camera, renderCamera);
+    return render.call(this, scene, renderCamera);
+  };
+}
+
+function mountGalleryStage(Three, scene, renderer, camera, artwork, oldGround, hasPedestal = true) {
+  const existing = galleryStages.get(scene);
+  if (existing) return existing;
+  if (oldGround) oldGround.visible = false;
+
+  const bounds = new Three.Box3();
+  const items = [artwork].flat();
+  items.forEach(item => bounds.expandByObject(item, true));
+  if (bounds.isEmpty()) return;
+  const size = bounds.getSize(new Three.Vector3());
+  const scale = Math.max(size.x, size.y, size.z);
+  const support = new Three.Box3();
+  const point = new Three.Vector3();
+  for (const item of items) item.traverseVisible(node => {
+    const positions = node.isMesh && node.geometry.getAttribute('position');
+    if (!positions) return;
+    for (let i = 0; i < positions.count; i++) {
+      point.fromBufferAttribute(positions, i).applyMatrix4(node.matrixWorld);
+      if (point.y <= bounds.min.y + size.y * .15) support.expandByPoint(point);
+    }
+  });
+  const footprint = support.isEmpty() ? bounds : support;
+  const center = footprint.getCenter(new Three.Vector3());
+  const footprintSize = footprint.getSize(new Three.Vector3());
+  const pedestalHeight = hasPedestal ? .70 : 0; // The existing artwork scenes use meters.
+  const radius = Math.max(Math.max(size.x, size.z) * .575,
+    Math.hypot(footprintSize.x, footprintSize.z) * .5 + scale * .055);
+  const top = bounds.min.y - scale * .0008;
+
+  scene.background = null;
+  renderer.setClearColor(0x000000, 0);
+  scene.traverse(node => {
+    if (node.isAmbientLight || node.isHemisphereLight || node.isDirectionalLight) node.visible = false;
+  });
+
+  const stage = new Three.Group();
+  stage.name = 'Gallery stage';
+  stage.position.set(center.x, top, center.z);
+  scene.add(stage);
+
+  const target = new Three.Object3D();
+  bounds.getCenter(target.position).sub(stage.position);
+  stage.add(target, new Three.HemisphereLight(0xfff5e8, 0xa49789, 1.64));
+  const addLight = (name, color, strength, x, y, z) => {
+    const light = new Three.DirectionalLight(color, strength);
+    light.name = name;
+    light.target = target;
+    light.position.set(x * scale, y * scale, z * scale);
+    stage.add(light);
+    return light;
+  };
+  const key = addLight('Gallery key', 0xfff5e7, 2.12, -3.4, 5.3, 3.1);
+  addLight('Gallery fill', 0xfffbf7, .92, 3.0, 1.1, 3.4);
+  addLight('Gallery rim', 0xffebd7, .91, 1, 3.2, -3.8);
+  if (hasPedestal) {
+    key.castShadow = true;
+    key.shadow.mapSize.set(1024, 1024);
+    const extent = (radius + size.y) * 1.1;
+    Object.assign(key.shadow.camera, {
+      left: -extent, right: extent, top: extent, bottom: -extent,
+      near: scale * .2, far: scale * 12,
+    });
+    key.shadow.camera.updateProjectionMatrix();
+    key.shadow.normalBias = scale * .0025;
+    key.shadow.bias = -.00012;
+    key.shadow.radius = 4.8;
+    key.shadow.intensity = .43;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = Three.PCFShadowMap;
+    for (const item of items) item.traverse(node => {
+      if (node.isMesh) node.castShadow = true;
+    });
+
+    const edge = scale * .009;
+    const profile = [[0, -pedestalHeight], [radius - edge, -pedestalHeight],
+      [radius - edge * .25, -pedestalHeight + edge * .32], [radius, -pedestalHeight + edge],
+      [radius, -edge], [radius - edge * .25, -edge * .32], [radius - edge, 0], [0, 0]];
+    const geometry = new Three.LatheGeometry(profile.map(([x, y]) => new Three.Vector2(x, y)), 120);
+    const material = new Three.MeshStandardMaterial({
+      color: 0xf8f8f6, roughness: .88,
+    });
+    const plinth = new Three.Mesh(geometry, material);
+    plinth.name = 'Matte white cylindrical plinth';
+    geometry.computeBoundingBox();
+    plinth.receiveShadow = true;
+    plinth.raycast = () => {};
+    stage.add(plinth);
+
+    const softShadow = softShadowTexture(Three);
+    const addShadow = (width, depth, x, y, z, opacity) => {
+      const shadow = new Three.Mesh(new Three.PlaneGeometry(width, depth),
+        new Three.MeshBasicMaterial({ map: softShadow, opacity, transparent: true, depthWrite: false }));
+      shadow.position.set(x, y, z);
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.raycast = () => {};
+      stage.add(shadow);
+    };
+    addShadow(radius * 3.18, radius * 2.48, radius * .2, -pedestalHeight - scale * .003, -.09 * radius, .86);
+    addShadow(radius * 2.85, radius * 2.78, radius * .12, -pedestalHeight - scale * .002, 0, .66);
+    addShadow(Math.min(radius * 1.9, footprintSize.x + scale * .13),
+      Math.min(radius * 1.9, footprintSize.z + scale * .11), 0, scale * .0006, 0, .32);
+    document.documentElement.dataset.galleryPedestalCm = Math.round(
+      100 * (geometry.boundingBox.max.y - geometry.boundingBox.min.y));
+  }
+
+  fitPedestalFraming(Three, scene, renderer, camera, bounds, stage.position, radius, pedestalHeight);
+  galleryStages.set(scene, stage);
+  document.documentElement.dataset.galleryStage = 'ready';
+  return stage;
+}
+
+
+import * as T from 'three';
+import {OrbitControls} from './lib/OrbitControls.js';
+import {GLTFLoader} from './lib/GLTFLoader.js';
+
+﻿const q = new URLSearchParams(location.search);
+const renderer = new T.WebGLRenderer({alpha: true, antialias: true, preserveDrawingBuffer: true, stencil: true});
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.outputColorSpace = T.SRGBColorSpace;
+renderer.toneMapping = T.NoToneMapping;
+document.body.append(renderer.domElement);
+
+const scene = new T.Scene();
+const camera = new T.PerspectiveCamera(35, innerWidth / innerHeight, .005, 20);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enablePan = false;
+controls.enableDamping = true;
+controls.maxPolarAngle = Math.PI / 2 - .04;   // 底面沒拍到，不開放從下面看
+controls.minDistance = .14;
+controls.maxDistance = 1.6;
+
+const FRAME = {"c": [0.025576301397233395, 0.19050038360068816, 0.05421759992682773], "n": [-0.10868295689883198, 0.20479138041112466, 0.9727530546798777], "scale": 0.98};
+const msg = document.querySelector('#msg'), spin = document.querySelector('#spin');
+const lidBtn = document.querySelector('#lid'), lightBtn = document.querySelector('#tvlight');
+const nC = new T.Vector3(...FRAME.n).normalize(), cC = new T.Vector3(...FRAME.c);
+
+// [看向的點, 左右角, 俯角, 距離]
+const VIEWS = {
+  home:   [[0, .145, 0],     0, 12, .66],
+  face:   [[.01, .245, .03], 0,  8, .26],
+  phone:  [cC.toArray(),     8, 16, .24],
+  switch: [[.075, .092, .03], 68, 10, .2],
+  back:   [[0, .145, 0],   180, 12, .66],
+  feet:   [[0, .045, 0],    28,  8, .36],
+};
+function look(target, yaw, pitch, dist) {
+  controls.enableDamping = false;
+  controls.update();
+  const a = yaw * Math.PI / 180, b = pitch * Math.PI / 180;
+  const k = Math.max(1, .76 / camera.aspect);
+  controls.target.set(...target);
+  camera.position.set(
+    target[0] + dist * k * Math.sin(a) * Math.cos(b),
+    target[1] + dist * k * Math.sin(b),
+    target[2] + dist * k * Math.cos(a) * Math.cos(b));
+  controls.update();
+  controls.enableDamping = true;
+}
+function go(name) { controls.autoRotate = false; spin.setAttribute('aria-pressed', 'false'); look(...VIEWS[name]); }
+go('home');
+for (const b of document.querySelectorAll('button[data-v]')) b.onclick = () => go(b.dataset.v);
+spin.onclick = () => { controls.autoRotate = !controls.autoRotate; spin.setAttribute('aria-pressed', controls.autoRotate); };
+
+let openQ = null, pivot = null, lidInner = null, lidWall = null, lidOpen = 140, lidNow = 0, lidGoal = 0, lipGroup = null;
+const inner = [], inside = new T.Group();
+
+// 側面撥桿：四張影格交會量得的根部與尖端
+const LEVER = {"base": [0.08122695249582641, 0.09235039037705059, 0.032359742188572106], "tip": [0.0896522044479905, 0.09049558522176687, 0.034756307904577365]};
+const LIDFIT = {"q": [0.9262701767352506, 0.07272178661820301, 0.1815244045156322, 0.322155229675309], "theta": 142.41337155093666};
+const ROOMTEX = true;
+{ const base = new T.Vector3(...LEVER.base), tip = new T.Vector3(...LEVER.tip), axis = tip.clone().sub(base), len = axis.length(); axis.normalize();
+  const toon = c => new T.MeshStandardMaterial({color: c, metalness: .5, roughness: .3, emissive: c, emissiveIntensity: .25});
+  const chrome = toon(0xcfccc2), nut = toon(0x8f8a7e);
+  const part = (geo, mat, t) => { const m = new T.Mesh(geo, mat); m.quaternion.setFromUnitVectors(new T.Vector3(0, 1, 0), axis); m.position.copy(base).addScaledVector(axis, t); scene.add(m); };
+  const rod = (r0, r1, from, to, mat, seg = 32) => part(new T.CylinderGeometry(r1, r0, to - from, seg), mat, (from + to) / 2);
+  rod(.0054, .0052, -.0030, .0010, chrome); rod(.0043, .0043, .0010, .0028, nut, 6); rod(.0031, .0029, .0028, .0042, chrome);
+  rod(.0009, .0010, .0040, len, nut, 16); part(new T.SphereGeometry(.00145, 20, 14), chrome, len);
+  scene.add(new T.HemisphereLight(0xffffff, 0x776a5a, 1.6)); }
+function applyLid() {
+  if (!pivot) return;
+  if (openQ) pivot.quaternion.identity().slerp(openQ, Math.min(1, lidNow / lidOpen)); else pivot.rotation.set(lidNow * Math.PI / 180, 0, 0);
+  const opened = lidNow > 1;
+  lidInner.visible = opened; lidWall.visible = opened; inside.visible = lidNow > 25;   // 快合上時蓋子沉到透視窗後面，不畫裡面以免穿出來 lipGroup.visible = opened;
+}
+function setLid(deg, jump) { lidGoal = deg; if (jump) lidNow = deg; applyLid(); }
+function setTvLight(on) {
+  lightBtn.setAttribute('aria-pressed', on); lightBtn.textContent = on ? '電話裡關燈' : '電話裡開燈';
+  for (const m of inner) {
+    if (m.userData.baked) { m.material.map = m.userData.maps[on ? 'lit' : 'unlit']; m.material.color.setRGB(1, 1, 1); m.material.needsUpdate = true; continue; }
+    on ? m.material.color.setRGB(1.98, 1.72, .9) : m.material.color.setRGB(.62, .5, .42);
+  }
+}
+lightBtn.onclick = () => setTvLight(lightBtn.getAttribute('aria-pressed') !== 'true');
+lidBtn.onclick = () => {
+  const open = lidBtn.getAttribute('aria-pressed') !== 'true';
+  lidBtn.setAttribute('aria-pressed', open); lidBtn.textContent = open ? '蓋上電話蓋' : '打開電話蓋';
+  lightBtn.hidden = !open; if (open) { go('phone'); setTvLight(true); } setLid(open ? lidOpen : 0);
+};
+
+const tl = new T.TextureLoader();
+const loadTex = url => tl.loadAsync(url).then(t => { t.colorSpace = T.SRGBColorSpace; t.flipY = false; t.anisotropy = renderer.capabilities.getMaxAnisotropy(); return t; });
+
+// 電話裡面：v70 量好的房間分層，經相似變換放到新模型的開口上
+const phoneParts = fetch('./phone.json').then(r => r.json()).then(async P => {
+  const c = new T.Vector3(...P.c), n = new T.Vector3(...P.n), u = new T.Vector3(...P.u), v = new T.Vector3(...P.v);
+  const at = (a, b, d) => c.clone().addScaledVector(u, a).addScaledVector(v, b).addScaledVector(n, -d);
+  const make = (pts, material) => { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts.flatMap(p => p.toArray()), 3)); return new T.Mesh(g, material); };
+  const disc = [], [ha, hb] = P.hole, M = P.mask;
+  for (let i = 0; i < M.length; i++) disc.push(at(ha, hb, .003), at(...M[i]), at(...M[(i + 1) % M.length]));
+  const stencil = {stencilWrite: true, stencilRef: 1};
+  const mask = make(disc, new T.MeshBasicMaterial({...stencil, stencilFunc: T.AlwaysStencilFunc, stencilZPass: T.ReplaceStencilOp, colorWrite: false, depthWrite: false, side: T.DoubleSide}));
+  mask.renderOrder = 1;
+  const clear = make(disc, new T.ShaderMaterial({...stencil, stencilFunc: T.EqualStencilFunc, colorWrite: false, depthWrite: true, depthFunc: T.AlwaysDepth, side: T.DoubleSide,
+    vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_Position.z = gl_Position.w * 0.99999; }', fragmentShader: 'void main(){ gl_FragColor = vec4(0.0); }'}));
+  clear.renderOrder = 2;
+  inside.add(mask, clear);
+  const buf = await fetch('./phone.bin').then(r => r.arrayBuffer()); let off = 0;
+  const lip = new T.Group();
+  for (const name of P.layers.concat('lip', 'hinge')) {
+    const count = new Uint32Array(buf.slice(off, off + 4))[0]; off += 4;
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.BufferAttribute(new Float32Array(buf.slice(off, off + count * 12)), 3)); off += count * 12;
+    g.setAttribute('uv', new T.BufferAttribute(new Float32Array(buf.slice(off, off + count * 8)), 2)); off += count * 8;
+    const baked = ROOMTEX && name === 'room';
+    const map = await loadTex(baked ? './phone_room_lit.jpg' : './phone_' + name + (name === 'pig' ? '.png' : '.jpg'));
+    if (name === 'lip' || name === 'hinge') { lip.add(new T.Mesh(g, new T.MeshBasicMaterial({map, side: T.DoubleSide}))); continue; }
+    const m = new T.Mesh(g, new T.MeshBasicMaterial({map, side: T.DoubleSide, alphaTest: name === 'pig' ? .5 : 0, ...stencil, stencilFunc: T.EqualStencilFunc}));
+    if (baked) { m.userData.maps = {lit: map, unlit: await loadTex('./phone_room_unlit.jpg')}; m.userData.baked = true; }
+    m.renderOrder = 3; inner.push(m); inside.add(m);
+  }
+  const dark = make([at(-.06, -.06, P.back + .004), at(.06, -.06, P.back + .004), at(.06, .06, P.back + .004), at(-.06, -.06, P.back + .004), at(.06, .06, P.back + .004), at(-.06, .06, P.back + .004)],
+    new T.MeshBasicMaterial({color: 0x3a2c18, side: T.DoubleSide, ...stencil, stencilFunc: T.EqualStencilFunc}));
+  dark.renderOrder = 3; inside.add(dark);
+  // 舊開口座標 → 新開口座標
+  const up = new T.Vector3(0, 1, 0).addScaledVector(nC, -nC.y).normalize(), right = up.clone().cross(nC);
+  const to = new T.Matrix4().makeBasis(right, up, nC).scale(new T.Vector3().setScalar(FRAME.scale)).setPosition(cC);
+  const from = new T.Matrix4().makeBasis(u, v, n).setPosition(c).invert();
+  const M4 = to.multiply(from);
+  for (const group of [inside, lip]) { group.matrixAutoUpdate = false; group.matrix.copy(M4); }
+  return lip;
+});
+
+Promise.all([new GLTFLoader().loadAsync('./model.glb'), phoneParts]).then(([gltf, lip]) => {
+  lipGroup = lip;
+  pivot = gltf.scene.getObjectByName('lid_pivot');
+  lidInner = gltf.scene.getObjectByName('lid_inner');
+  lidWall = gltf.scene.getObjectByName('lid_wall');
+  lidOpen = (pivot.userData.open_angle ?? 2.45) * 180 / Math.PI;
+  if (LIDFIT) { openQ = new T.Quaternion(...LIDFIT.q); lidOpen = LIDFIT.theta; }
+  // 顏色直接用實拍貼圖，不再受燈光二次打暗或洗白
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    const map = o.material.map;
+    map.anisotropy = renderer.capabilities.getMaxAnisotropy();
+    o.material = new T.MeshBasicMaterial({map, side: T.DoubleSide});
+  });
+  scene.add(gltf.scene, lip, inside);
+  applyLid();
+  queueMicrotask(() => mountGalleryStage(T, scene, renderer, camera, gltf.scene));
+  if (q.get('open') === '1') { lidBtn.onclick(); setLid(lidOpen, true); }
+  if (Object.hasOwn(VIEWS, q.get('v'))) go(q.get('v'));
+  if (q.has('yaw')) look([+(q.get('tx') ?? 0), +(q.get('ty') ?? .145), +(q.get('tz') ?? 0)],
+    +q.get('yaw'), +(q.get('pitch') ?? 14), +(q.get('dist') ?? .66));
+  msg.textContent = '拖曳旋轉・捲動或雙指縮放';
+  window.sculpture.ready = true;
+}).catch(e => { console.error(e); msg.textContent = '模型載入失敗，請重新整理'; });
+
+window.sculpture = {ready: false, look, go, setTvLight, setLid, scene, camera, T, controls, renderer};
+if (q.has('shot')) document.body.classList.add('shot');
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight);
+});
+renderer.setAnimationLoop(() => {
+  if (lidNow !== lidGoal) { lidNow += Math.sign(lidGoal - lidNow) * Math.min(Math.abs(lidGoal - lidNow), 4); applyLid(); }
+  controls.update(); renderer.render(scene, camera);
+});
+
+
+
+
+
+
+
+
+
+</script>
+</html>
